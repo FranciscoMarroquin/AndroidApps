@@ -1,15 +1,19 @@
 package com.atom.myapp.views
 
+import android.widget.Toast
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -23,14 +27,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.atom.myapp.R
 import com.atom.myapp.data.RegistroSalud
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.*
 
 fun calcularPromedios(lista: List<RegistroSalud>): Triple<Double, Double, Double> {
     if (lista.isEmpty()) return Triple(0.0, 0.0, 0.0)
@@ -40,12 +49,12 @@ fun calcularPromedios(lista: List<RegistroSalud>): Triple<Double, Double, Double
     return Triple(promPresion, promOxigeno, promAzucar)
 }
 
-// 1. SPLASH SCREEN
+// 1. SPLASH SCREEN (con el logo de la mano con corazón)
 @Composable
 fun SplashScreen(onTimeout: () -> Unit) {
     var startAnimation by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
-        targetValue = if (startAnimation) 1.2f else 0.5f,
+        targetValue = if (startAnimation) 1.1f else 0.5f,
         animationSpec = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
         label = "scale"
     )
@@ -57,14 +66,14 @@ fun SplashScreen(onTimeout: () -> Unit) {
 
     LaunchedEffect(Unit) {
         startAnimation = true
-        delay(2000)
+        delay(2200)
         onTimeout()
     }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0D47A1)),
+            .background(Color(0xFFE0F2F1)),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -73,24 +82,25 @@ fun SplashScreen(onTimeout: () -> Unit) {
                 .scale(scale)
                 .alpha(alpha)
         ) {
-            Icon(
-                imageVector = Icons.Default.Favorite,
+            Image(
+                painter = painterResource(id = R.drawable.logo_salud),
                 contentDescription = "Logo Salud",
-                tint = Color.Red,
-                modifier = Modifier.size(100.dp)
+                modifier = Modifier
+                    .size(160.dp)
+                    .clip(CircleShape)
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(20.dp))
             Text(
                 text = "App Salud",
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = Color(0xFF004D40)
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Monitoreo de Signos Vitales",
                 fontSize = 16.sp,
-                color = Color(0xFFBBDEFB)
+                color = Color(0xFF00796B)
             )
         }
     }
@@ -109,7 +119,7 @@ fun OnboardingScreen(onComenzar: () -> Unit) {
     )
     val descripciones = listOf(
         "Controla tu salud de forma fácil, rápida y segura desde tu celular.",
-        "Registra tu Presión Arterial, Oxígeno en Sangre (%) y Azúcar.",
+        "Registra tu Presión Arterial, Oxígeno en Sangre (%) y Glucosa.",
         "Visualiza promedios al instante y consulta tu historial cuando lo necesites."
     )
     val iconos = listOf(
@@ -320,7 +330,7 @@ fun DashboardCard(
 fun HistorialScreen(
     lista: List<RegistroSalud>,
     onAgregarClick: () -> Unit,
-    onEditarClick: (RegistroSalud) -> Unit,
+    onDetalleClick: (RegistroSalud) -> Unit,
     onEliminarClick: (String) -> Unit,
     onVolverHome: () -> Unit
 ) {
@@ -394,7 +404,7 @@ fun HistorialScreen(
                         }
                     ) {
                         Card(
-                            onClick = { onEditarClick(registro) },
+                            onClick = { onDetalleClick(registro) },
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(containerColor = Color.White),
                             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
@@ -406,7 +416,7 @@ fun HistorialScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Text(text = "Fecha: ${registro.fecha}", fontSize = 12.sp, color = Color.Gray)
-                                    Text(text = "Editar >", fontSize = 12.sp, color = Color(0xFF1976D2), fontWeight = FontWeight.Bold)
+                                    Text(text = "Ver Detalle >", fontSize = 12.sp, color = Color(0xFF1976D2), fontWeight = FontWeight.Bold)
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Row(
@@ -426,21 +436,21 @@ fun HistorialScreen(
     }
 }
 
-// 5. ADD (AGREGAR REGISTRO)
+// 5. DETALLE DE REGISTRO
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AgregarScreen(
-    onGuardarClick: (Double, Double, Double) -> Unit,
+fun DetalleScreen(
+    registro: RegistroSalud,
+    onEditarClick: () -> Unit,
+    onEliminarClick: () -> Unit,
     onVolverClick: () -> Unit
 ) {
-    var presionInput by remember { mutableStateOf("") }
-    var oxigenoInput by remember { mutableStateOf("") }
-    var azucarInput by remember { mutableStateOf("") }
+    var verTablasDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("ADD / AGREGAR", fontWeight = FontWeight.Bold) },
+                title = { Text("DETALLE DEL REGISTRO", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onVolverClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
@@ -459,6 +469,106 @@ fun AgregarScreen(
                 .padding(padding)
                 .padding(24.dp)
                 .fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F0FE)),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(text = "Fecha del registro:", fontSize = 14.sp, color = Color.Gray)
+                    Text(text = registro.fecha, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0D47A1))
+
+                    HorizontalDivider()
+
+                    Text(text = "🩺 Presión Arterial: ${registro.presion} mmHg", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    Text(text = "🫁 Oxígeno en Sangre: ${registro.oxigeno} %", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    Text(text = "🩸 Azúcar (Glucosa): ${registro.azucar} mg/dL", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+
+            OutlinedButton(
+                onClick = { verTablasDialog = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Default.Info, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Ver Tablas de Valores Normales", color = Color(0xFF1976D2), fontWeight = FontWeight.Bold)
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Button(
+                    onClick = onEditarClick,
+                    modifier = Modifier.weight(1f).height(50.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2))
+                ) {
+                    Icon(Icons.Default.Edit, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("EDITAR", fontWeight = FontWeight.Bold)
+                }
+
+                Button(
+                    onClick = onEliminarClick,
+                    modifier = Modifier.weight(1f).height(50.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD32F2F))
+                ) {
+                    Icon(Icons.Default.Delete, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("ELIMINAR", fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+
+    if (verTablasDialog) {
+        TablasReferenciaDialog(onDismiss = { verTablasDialog = false })
+    }
+}
+
+// 6. ADD (AGREGAR REGISTRO CON VALIDACIÓN Y IMÁGENES)
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AgregarScreen(
+    onGuardarClick: (Double, Double, Double, String) -> Unit,
+    onVolverClick: () -> Unit
+) {
+    val context = LocalContext.current
+    var presionInput by remember { mutableStateOf("") }
+    var oxigenoInput by remember { mutableStateOf("") }
+    var azucarInput by remember { mutableStateOf("") }
+    var fechaInput by remember { mutableStateOf(SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date())) }
+    var verTablasDialog by remember { mutableStateOf(false) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("ADD / AGREGAR REGISTRO", fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    IconButton(onClick = onVolverClick) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0xFF1976D2),
+                    titleContentColor = Color.White,
+                    navigationIconContentColor = Color.White
+                )
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .padding(24.dp)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -486,27 +596,52 @@ fun AgregarScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
             )
 
+            OutlinedTextField(
+                value = fechaInput,
+                onValueChange = { fechaInput = it },
+                label = { Text("FECHA Y HORA") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedButton(
+                onClick = { verTablasDialog = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Default.Info, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Ver Tablas de Valores Normales", color = Color(0xFF1976D2), fontWeight = FontWeight.Bold)
+            }
+
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(
                 onClick = {
-                    val p = presionInput.toDoubleOrNull() ?: 120.0
-                    val o = oxigenoInput.toDoubleOrNull() ?: 98.0
-                    val a = azucarInput.toDoubleOrNull() ?: 95.0
-                    onGuardarClick(p, o, a)
+                    val p = presionInput.toDoubleOrNull()
+                    val o = oxigenoInput.toDoubleOrNull()
+                    val a = azucarInput.toDoubleOrNull()
+
+                    if (p == null || o == null || a == null) {
+                        Toast.makeText(context, "Ingresa valores numéricos válidos en todos los campos", Toast.LENGTH_SHORT).show()
+                    } else {
+                        onGuardarClick(p, o, a, fechaInput)
+                    }
                 },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2))
             ) {
-                Text("GUARDAR", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text("GUARDAR REGISTRO", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
             }
         }
     }
+
+    if (verTablasDialog) {
+        TablasReferenciaDialog(onDismiss = { verTablasDialog = false })
+    }
 }
 
-// 6. EDIT (EDITAR REGISTRO)
+// 7. EDIT (EDITAR REGISTRO CON VALIDACIÓN Y IMÁGENES)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditarScreen(
@@ -514,14 +649,17 @@ fun EditarScreen(
     onGuardarClick: (RegistroSalud) -> Unit,
     onVolverClick: () -> Unit
 ) {
+    val context = LocalContext.current
     var presionInput by remember { mutableStateOf(registro.presion.toString()) }
     var oxigenoInput by remember { mutableStateOf(registro.oxigeno.toString()) }
     var azucarInput by remember { mutableStateOf(registro.azucar.toString()) }
+    var fechaInput by remember { mutableStateOf(registro.fecha) }
+    var verTablasDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("EDIT / EDITAR", fontWeight = FontWeight.Bold) },
+                title = { Text("EDIT / EDITAR REGISTRO", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onVolverClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
@@ -539,7 +677,8 @@ fun EditarScreen(
             modifier = Modifier
                 .padding(padding)
                 .padding(24.dp)
-                .fillMaxSize(),
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -567,14 +706,35 @@ fun EditarScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
             )
 
+            OutlinedTextField(
+                value = fechaInput,
+                onValueChange = { fechaInput = it },
+                label = { Text("FECHA Y HORA") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedButton(
+                onClick = { verTablasDialog = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Default.Info, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Ver Tablas de Valores Normales", color = Color(0xFF1976D2), fontWeight = FontWeight.Bold)
+            }
+
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(
                 onClick = {
-                    val p = presionInput.toDoubleOrNull() ?: registro.presion
-                    val o = oxigenoInput.toDoubleOrNull() ?: registro.oxigeno
-                    val a = azucarInput.toDoubleOrNull() ?: registro.azucar
-                    onGuardarClick(registro.copy(presion = p, oxigeno = o, azucar = a))
+                    val p = presionInput.toDoubleOrNull()
+                    val o = oxigenoInput.toDoubleOrNull()
+                    val a = azucarInput.toDoubleOrNull()
+
+                    if (p == null || o == null || a == null) {
+                        Toast.makeText(context, "Ingresa valores numéricos válidos en todos los campos", Toast.LENGTH_SHORT).show()
+                    } else {
+                        onGuardarClick(registro.copy(presion = p, oxigeno = o, azucar = a, fecha = fechaInput))
+                    }
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -585,4 +745,62 @@ fun EditarScreen(
             }
         }
     }
+
+    if (verTablasDialog) {
+        TablasReferenciaDialog(onDismiss = { verTablasDialog = false })
+    }
+}
+
+// DIÁLOGO MODAL CON LAS IMÁGENES DE TABLAS DE VALORES NORMALES
+@Composable
+fun TablasReferenciaDialog(onDismiss: () -> Unit) {
+    var tabSeleccionada by remember { mutableStateOf(0) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            Button(onClick = onDismiss) {
+                Text("Cerrar")
+            }
+        },
+        title = {
+            Text("Tablas de Valores Normales", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                TabRow(selectedTabIndex = tabSeleccionada) {
+                    Tab(selected = tabSeleccionada == 0, onClick = { tabSeleccionada = 0 }) {
+                        Text("Azúcar", modifier = Modifier.padding(8.dp), fontSize = 12.sp)
+                    }
+                    Tab(selected = tabSeleccionada == 1, onClick = { tabSeleccionada = 1 }) {
+                        Text("Oxígeno", modifier = Modifier.padding(8.dp), fontSize = 12.sp)
+                    }
+                    Tab(selected = tabSeleccionada == 2, onClick = { tabSeleccionada = 2 }) {
+                        Text("Presión", modifier = Modifier.padding(8.dp), fontSize = 12.sp)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                val imgRes = when (tabSeleccionada) {
+                    0 -> R.drawable.tabla_azucar
+                    1 -> R.drawable.tabla_oxigeno
+                    else -> R.drawable.tabla_presion
+                }
+
+                Image(
+                    painter = painterResource(id = imgRes),
+                    contentDescription = "Tabla de referencia",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(260.dp)
+                )
+            }
+        }
+    )
 }

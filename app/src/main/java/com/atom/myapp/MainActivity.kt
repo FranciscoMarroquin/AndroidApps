@@ -38,7 +38,7 @@ fun MainSaludApp() {
     val listaRegistros by saludStore.listaRegistros.collectAsState(initial = emptyList())
 
     var pantallaActual by remember { mutableStateOf("splash") }
-    var registroAEditar by remember { mutableStateOf<RegistroSalud?>(null) }
+    var registroSeleccionado by remember { mutableStateOf<RegistroSalud?>(null) }
 
     val (promPresion, promOxigeno, promAzucar) = remember(listaRegistros) {
         calcularPromedios(listaRegistros)
@@ -75,9 +75,9 @@ fun MainSaludApp() {
                 "historial" -> HistorialScreen(
                     lista = listaRegistros,
                     onAgregarClick = { pantallaActual = "agregar" },
-                    onEditarClick = { registro ->
-                        registroAEditar = registro
-                        pantallaActual = "editar"
+                    onDetalleClick = { registro ->
+                        registroSeleccionado = registro
+                        pantallaActual = "detalle"
                     },
                     onEliminarClick = { id ->
                         scope.launch {
@@ -87,9 +87,25 @@ fun MainSaludApp() {
                     onVolverHome = { pantallaActual = "home" }
                 )
 
+                "detalle" -> registroSeleccionado?.let { registro ->
+                    DetalleScreen(
+                        registro = registro,
+                        onEditarClick = {
+                            pantallaActual = "editar"
+                        },
+                        onEliminarClick = {
+                            scope.launch {
+                                saludStore.eliminarRegistro(registro.id)
+                                pantallaActual = "historial"
+                            }
+                        },
+                        onVolverClick = { pantallaActual = "historial" }
+                    )
+                }
+
                 "agregar" -> AgregarScreen(
-                    onGuardarClick = { presion, oxigeno, azucar ->
-                        val nuevo = RegistroSalud(presion = presion, oxigeno = oxigeno, azucar = azucar)
+                    onGuardarClick = { presion, oxigeno, azucar, fecha ->
+                        val nuevo = RegistroSalud(presion = presion, oxigeno = oxigeno, azucar = azucar, fecha = fecha)
                         scope.launch {
                             saludStore.agregarRegistro(nuevo)
                             pantallaActual = "historial"
@@ -98,7 +114,7 @@ fun MainSaludApp() {
                     onVolverClick = { pantallaActual = "historial" }
                 )
 
-                "editar" -> registroAEditar?.let { registro ->
+                "editar" -> registroSeleccionado?.let { registro ->
                     EditarScreen(
                         registro = registro,
                         onGuardarClick = { editado ->
@@ -107,7 +123,7 @@ fun MainSaludApp() {
                                 pantallaActual = "historial"
                             }
                         },
-                        onVolverClick = { pantallaActual = "historial" }
+                        onVolverClick = { pantallaActual = "detalle" }
                     )
                 }
             }
