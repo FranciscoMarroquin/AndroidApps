@@ -11,7 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
-import com.atom.myapp.data.RegistroSalud
+import com.atom.myapp.model.RegistroSalud
 import com.atom.myapp.data.SaludStore
 import com.atom.myapp.ui.theme.MyAppTheme
 import com.atom.myapp.views.*

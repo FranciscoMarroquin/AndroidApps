@@ -35,7 +35,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.atom.myapp.R
-import com.atom.myapp.data.RegistroSalud
+import com.atom.myapp.components.DashboardCard
+import com.atom.myapp.components.TablasReferenciaDialog
+import com.atom.myapp.model.RegistroSalud
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat

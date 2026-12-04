@@ -5,22 +5,11 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.atom.myapp.model.RegistroSalud
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.UUID
-
-data class RegistroSalud(
-    val id: String = UUID.randomUUID().toString(),
-    val presion: Double,
-    val oxigeno: Double,
-    val azucar: Double,
-    val fecha: String = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date())
-)
 
 private val Context.saludDataStore by preferencesDataStore(name = "salud_prefs")
 
@@ -39,7 +28,6 @@ class SaludStore(private val context: Context) {
     val listaRegistros: Flow<List<RegistroSalud>> = context.saludDataStore.data.map { prefs ->
         val json = prefs[KEY_REGISTROS] ?: ""
         if (json.isEmpty()) {
-            // Datos iniciales de prueba por defecto
             listOf(
                 RegistroSalud(presion = 120.0, oxigeno = 98.0, azucar = 95.0),
                 RegistroSalud(presion = 118.0, oxigeno = 97.0, azucar = 100.0)
@@ -72,7 +60,7 @@ class SaludStore(private val context: Context) {
                     RegistroSalud(presion = 118.0, oxigeno = 97.0, azucar = 100.0)
                 )
             }
-            lista.add(0, nuevo) // Agregar al inicio
+            lista.add(0, nuevo)
             prefs[KEY_REGISTROS] = gson.toJson(lista)
         }
     }
