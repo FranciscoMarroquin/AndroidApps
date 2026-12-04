@@ -418,7 +418,7 @@ fun HistorialScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Text(text = "Fecha: ${registro.fecha}", fontSize = 12.sp, color = Color.Gray)
-                                    Text(text = "Ver Detalle >", fontSize = 12.sp, color = Color(0xFF1976D2), fontWeight = FontWeight.Bold)
+                                    Text(text = "Ver Detalle", fontSize = 12.sp, color = Color(0xFF1976D2), fontWeight = FontWeight.Bold)
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Row(
@@ -485,9 +485,9 @@ fun DetalleScreen(
 
                     HorizontalDivider()
 
-                    Text(text = "🩺 Presión Arterial: ${registro.presion} mmHg", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                    Text(text = "🫁 Oxígeno en Sangre: ${registro.oxigeno} %", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                    Text(text = "🩸 Azúcar (Glucosa): ${registro.azucar} mg/dL", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    Text(text = "Presión Arterial: ${registro.presion} mmHg", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    Text(text = "Oxígeno en Sangre: ${registro.oxigeno} %", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    Text(text = "Azúcar (Glucosa): ${registro.azucar} mg/dL", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
 
