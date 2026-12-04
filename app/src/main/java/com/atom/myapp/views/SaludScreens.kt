@@ -115,14 +115,14 @@ fun OnboardingScreen(onComenzar: () -> Unit) {
     val pagerState = rememberPagerState(pageCount = { 3 })
 
     val titulos = listOf(
-        "Bienvenido a App Salud",
-        "Registro de Signos Vitales",
-        "Monitoreo Continuo"
+        "Tu Espacio de Salud Personal",
+        "Monitoreo de Vitales",
+        "Cuida tu Bienestar"
     )
     val descripciones = listOf(
-        "Controla tu salud de forma fácil, rápida y segura desde tu celular.",
-        "Registra tu Presión Arterial, Oxígeno en Sangre (%) y Glucosa.",
-        "Visualiza promedios al instante y consulta tu historial cuando lo necesites."
+        "Lleva un seguimiento diario, cómodo y seguro de tus datos médicos en un solo lugar.",
+        "Registra fácilmente tu Presión Arterial, Nivel de Glucosa y Oxigenación en Sangre.",
+        "Calcula tus promedios automáticamente y mantén tu historial de salud siempre al alcance."
     )
     val iconos = listOf(
         Icons.Default.MedicalServices,
