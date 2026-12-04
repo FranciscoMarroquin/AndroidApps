@@ -534,17 +534,16 @@ fun DetalleScreen(
     }
 }
 
-// 6. ADD (AGREGAR REGISTRO CON VALIDACIÓN Y IMÁGENES)
+// 6. ADD (AGREGAR REGISTRO CON SLIDERS)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AgregarScreen(
     onGuardarClick: (Double, Double, Double, String) -> Unit,
     onVolverClick: () -> Unit
 ) {
-    val context = LocalContext.current
-    var presionInput by remember { mutableStateOf("") }
-    var oxigenoInput by remember { mutableStateOf("") }
-    var azucarInput by remember { mutableStateOf("") }
+    var presionVal by remember { mutableFloatStateOf(120f) }
+    var oxigenoVal by remember { mutableFloatStateOf(98f) }
+    var azucarVal by remember { mutableFloatStateOf(95f) }
     var fechaInput by remember { mutableStateOf(SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date())) }
     var verTablasDialog by remember { mutableStateOf(false) }
 
@@ -574,29 +573,74 @@ fun AgregarScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            OutlinedTextField(
-                value = presionInput,
-                onValueChange = { presionInput = it },
-                label = { Text("PRESIÓN (mmHg)") },
+            // Slider Presión
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-            )
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9)),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("PRESIÓN ARTERIAL", fontWeight = FontWeight.Bold, color = Color(0xFF1B5E20))
+                        Text("${presionVal.toInt()} mmHg", fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32), fontSize = 18.sp)
+                    }
+                    Slider(
+                        value = presionVal,
+                        onValueChange = { presionVal = it },
+                        valueRange = 70f..200f,
+                        colors = SliderDefaults.colors(thumbColor = Color(0xFF2E7D32), activeTrackColor = Color(0xFF2E7D32))
+                    )
+                }
+            }
 
-            OutlinedTextField(
-                value = oxigenoInput,
-                onValueChange = { oxigenoInput = it },
-                label = { Text("OXÍGENO (%)") },
+            // Slider Oxígeno
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-            )
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3E0)),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("OXÍGENO EN SANGRE", fontWeight = FontWeight.Bold, color = Color(0xFFE65100))
+                        Text("${oxigenoVal.toInt()} %", fontWeight = FontWeight.Bold, color = Color(0xFFEF6C00), fontSize = 18.sp)
+                    }
+                    Slider(
+                        value = oxigenoVal,
+                        onValueChange = { oxigenoVal = it },
+                        valueRange = 70f..100f,
+                        colors = SliderDefaults.colors(thumbColor = Color(0xFFEF6C00), activeTrackColor = Color(0xFFEF6C00))
+                    )
+                }
+            }
 
-            OutlinedTextField(
-                value = azucarInput,
-                onValueChange = { azucarInput = it },
-                label = { Text("AZÚCAR (mg/dL)") },
+            // Slider Azúcar
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-            )
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFE3F2FD)),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("AZÚCAR (GLUCOSA)", fontWeight = FontWeight.Bold, color = Color(0xFF0D47A1))
+                        Text("${azucarVal.toInt()} mg/dL", fontWeight = FontWeight.Bold, color = Color(0xFF1565C0), fontSize = 18.sp)
+                    }
+                    Slider(
+                        value = azucarVal,
+                        onValueChange = { azucarVal = it },
+                        valueRange = 40f..300f,
+                        colors = SliderDefaults.colors(thumbColor = Color(0xFF1565C0), activeTrackColor = Color(0xFF1565C0))
+                    )
+                }
+            }
 
             OutlinedTextField(
                 value = fechaInput,
@@ -618,15 +662,7 @@ fun AgregarScreen(
 
             Button(
                 onClick = {
-                    val p = presionInput.toDoubleOrNull()
-                    val o = oxigenoInput.toDoubleOrNull()
-                    val a = azucarInput.toDoubleOrNull()
-
-                    if (p == null || o == null || a == null) {
-                        Toast.makeText(context, "Ingresa valores numéricos válidos en todos los campos", Toast.LENGTH_SHORT).show()
-                    } else {
-                        onGuardarClick(p, o, a, fechaInput)
-                    }
+                    onGuardarClick(presionVal.toDouble().toInt().toDouble(), oxigenoVal.toDouble().toInt().toDouble(), azucarVal.toDouble().toInt().toDouble(), fechaInput)
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -643,7 +679,7 @@ fun AgregarScreen(
     }
 }
 
-// 7. EDIT (EDITAR REGISTRO CON VALIDACIÓN Y IMÁGENES)
+// 7. EDIT (EDITAR REGISTRO CON SLIDERS)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditarScreen(
@@ -651,10 +687,9 @@ fun EditarScreen(
     onGuardarClick: (RegistroSalud) -> Unit,
     onVolverClick: () -> Unit
 ) {
-    val context = LocalContext.current
-    var presionInput by remember { mutableStateOf(registro.presion.toString()) }
-    var oxigenoInput by remember { mutableStateOf(registro.oxigeno.toString()) }
-    var azucarInput by remember { mutableStateOf(registro.azucar.toString()) }
+    var presionVal by remember { mutableFloatStateOf(registro.presion.toFloat()) }
+    var oxigenoVal by remember { mutableFloatStateOf(registro.oxigeno.toFloat()) }
+    var azucarVal by remember { mutableFloatStateOf(registro.azucar.toFloat()) }
     var fechaInput by remember { mutableStateOf(registro.fecha) }
     var verTablasDialog by remember { mutableStateOf(false) }
 
@@ -684,29 +719,74 @@ fun EditarScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            OutlinedTextField(
-                value = presionInput,
-                onValueChange = { presionInput = it },
-                label = { Text("PRESIÓN (mmHg)") },
+            // Slider Presión
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-            )
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9)),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("PRESIÓN ARTERIAL", fontWeight = FontWeight.Bold, color = Color(0xFF1B5E20))
+                        Text("${presionVal.toInt()} mmHg", fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32), fontSize = 18.sp)
+                    }
+                    Slider(
+                        value = presionVal,
+                        onValueChange = { presionVal = it },
+                        valueRange = 70f..200f,
+                        colors = SliderDefaults.colors(thumbColor = Color(0xFF2E7D32), activeTrackColor = Color(0xFF2E7D32))
+                    )
+                }
+            }
 
-            OutlinedTextField(
-                value = oxigenoInput,
-                onValueChange = { oxigenoInput = it },
-                label = { Text("OXÍGENO (%)") },
+            // Slider Oxígeno
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-            )
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3E0)),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("OXÍGENO EN SANGRE", fontWeight = FontWeight.Bold, color = Color(0xFFE65100))
+                        Text("${oxigenoVal.toInt()} %", fontWeight = FontWeight.Bold, color = Color(0xFFEF6C00), fontSize = 18.sp)
+                    }
+                    Slider(
+                        value = oxigenoVal,
+                        onValueChange = { oxigenoVal = it },
+                        valueRange = 70f..100f,
+                        colors = SliderDefaults.colors(thumbColor = Color(0xFFEF6C00), activeTrackColor = Color(0xFFEF6C00))
+                    )
+                }
+            }
 
-            OutlinedTextField(
-                value = azucarInput,
-                onValueChange = { azucarInput = it },
-                label = { Text("AZÚCAR (mg/dL)") },
+            // Slider Azúcar
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-            )
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFE3F2FD)),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("AZÚCAR (GLUCOSA)", fontWeight = FontWeight.Bold, color = Color(0xFF0D47A1))
+                        Text("${azucarVal.toInt()} mg/dL", fontWeight = FontWeight.Bold, color = Color(0xFF1565C0), fontSize = 18.sp)
+                    }
+                    Slider(
+                        value = azucarVal,
+                        onValueChange = { azucarVal = it },
+                        valueRange = 40f..300f,
+                        colors = SliderDefaults.colors(thumbColor = Color(0xFF1565C0), activeTrackColor = Color(0xFF1565C0))
+                    )
+                }
+            }
 
             OutlinedTextField(
                 value = fechaInput,
@@ -728,15 +808,14 @@ fun EditarScreen(
 
             Button(
                 onClick = {
-                    val p = presionInput.toDoubleOrNull()
-                    val o = oxigenoInput.toDoubleOrNull()
-                    val a = azucarInput.toDoubleOrNull()
-
-                    if (p == null || o == null || a == null) {
-                        Toast.makeText(context, "Ingresa valores numéricos válidos en todos los campos", Toast.LENGTH_SHORT).show()
-                    } else {
-                        onGuardarClick(registro.copy(presion = p, oxigeno = o, azucar = a, fecha = fechaInput))
-                    }
+                    onGuardarClick(
+                        registro.copy(
+                            presion = presionVal.toInt().toDouble(),
+                            oxigeno = oxigenoVal.toInt().toDouble(),
+                            azucar = azucarVal.toInt().toDouble(),
+                            fecha = fechaInput
+                        )
+                    )
                 },
                 modifier = Modifier
                     .fillMaxWidth()
