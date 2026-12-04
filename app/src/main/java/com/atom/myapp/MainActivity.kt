@@ -44,6 +44,11 @@ fun MainSaludApp() {
         calcularPromedios(listaRegistros)
     }
 
+    // Reinicia el estado de onboarding al abrir la app para ver el tutorial de nuevo
+    LaunchedEffect(Unit) {
+        saludStore.setOnboardingVisto(false)
+    }
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background

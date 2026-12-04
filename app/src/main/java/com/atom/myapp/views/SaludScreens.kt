@@ -495,8 +495,6 @@ fun DetalleScreen(
                 onClick = { verTablasDialog = true },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(Icons.Default.Info, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
                 Text("Ver Tablas de Valores Normales", color = Color(0xFF1976D2), fontWeight = FontWeight.Bold)
             }
 
@@ -511,8 +509,6 @@ fun DetalleScreen(
                     modifier = Modifier.weight(1f).height(50.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1976D2))
                 ) {
-                    Icon(Icons.Default.Edit, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
                     Text("EDITAR", fontWeight = FontWeight.Bold)
                 }
 
@@ -521,8 +517,6 @@ fun DetalleScreen(
                     modifier = Modifier.weight(1f).height(50.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD32F2F))
                 ) {
-                    Icon(Icons.Default.Delete, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
                     Text("ELIMINAR", fontWeight = FontWeight.Bold)
                 }
             }
@@ -653,8 +647,6 @@ fun AgregarScreen(
                 onClick = { verTablasDialog = true },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(Icons.Default.Info, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
                 Text("Ver Tablas de Valores Normales", color = Color(0xFF1976D2), fontWeight = FontWeight.Bold)
             }
 
@@ -799,8 +791,6 @@ fun EditarScreen(
                 onClick = { verTablasDialog = true },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(Icons.Default.Info, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
                 Text("Ver Tablas de Valores Normales", color = Color(0xFF1976D2), fontWeight = FontWeight.Bold)
             }
 
