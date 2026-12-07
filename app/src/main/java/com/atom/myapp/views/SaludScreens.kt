@@ -336,7 +336,7 @@ fun HistorialScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("ALL / HISTORIAL", fontWeight = FontWeight.Bold) },
+                title = { Text("Historial", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onVolverHome) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
@@ -449,7 +449,7 @@ fun DetalleScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("DETALLE DEL REGISTRO", fontWeight = FontWeight.Bold) },
+                title = { Text("Detalle del Registro", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onVolverClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
@@ -541,7 +541,7 @@ fun AgregarScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("ADD / AGREGAR REGISTRO", fontWeight = FontWeight.Bold) },
+                title = { Text("Agregar Registro", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onVolverClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
@@ -685,7 +685,7 @@ fun EditarScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("EDIT / EDITAR REGISTRO", fontWeight = FontWeight.Bold) },
+                title = { Text("Editar Registro", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onVolverClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
