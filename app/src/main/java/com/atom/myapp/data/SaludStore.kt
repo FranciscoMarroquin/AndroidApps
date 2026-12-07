@@ -29,8 +29,8 @@ class SaludStore(private val context: Context) {
         val json = prefs[KEY_REGISTROS] ?: ""
         if (json.isEmpty()) {
             listOf(
-                RegistroSalud(presion = 120.0, oxigeno = 98.0, azucar = 95.0),
-                RegistroSalud(presion = 118.0, oxigeno = 97.0, azucar = 100.0)
+                RegistroSalud(presion = 120.0, oxigeno = 98.0, azucar = 95.0, fecha = "04/12/2026 10:30"),
+                RegistroSalud(presion = 118.0, oxigeno = 97.0, azucar = 100.0, fecha = "20/11/2026 16:45")
             )
         } else {
             val type = object : TypeToken<List<RegistroSalud>>() {}.type

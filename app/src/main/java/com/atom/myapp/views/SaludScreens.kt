@@ -323,7 +323,18 @@ fun DashboardCard(
     }
 }
 
-// 4. ALL (HISTORIAL DE REGISTROS)
+fun obtenerNombreMesAño(fechaStr: String): String {
+    return try {
+        val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+        val date = sdf.parse(fechaStr)
+        val formatMes = SimpleDateFormat("MMMM yyyy", Locale("es", "ES"))
+        date?.let { formatMes.format(it).replaceFirstChar { c -> c.uppercase() } } ?: "Otros Registros"
+    } catch (e: Exception) {
+        "Otros Registros"
+    }
+}
+
+// 4. ALL (HISTORIAL DE REGISTROS AGRUPADO POR MES)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HistorialScreen(
@@ -333,6 +344,10 @@ fun HistorialScreen(
     onEliminarClick: (String) -> Unit,
     onVolverHome: () -> Unit
 ) {
+    val registrosAgrupados = remember(lista) {
+        lista.groupBy { obtenerNombreMesAño(it.fecha) }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -376,55 +391,67 @@ fun HistorialScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(lista, key = { it.id }) { registro ->
-                    val dismissState = rememberSwipeToDismissBoxState(
-                        confirmValueChange = { value ->
-                            if (value == SwipeToDismissBoxValue.EndToStart || value == SwipeToDismissBoxValue.StartToEnd) {
-                                onEliminarClick(registro.id)
-                                true
-                            } else {
-                                false
-                            }
-                        }
-                    )
+                registrosAgrupados.forEach { (mesAño, registrosDelMes) ->
+                    item(key = "header_$mesAño") {
+                        Text(
+                            text = mesAño,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF0D47A1),
+                            modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
+                        )
+                    }
 
-                    SwipeToDismissBox(
-                        state = dismissState,
-                        backgroundContent = {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(Color(0xFFD32F2F), RoundedCornerShape(12.dp))
-                                    .padding(horizontal = 20.dp),
-                                contentAlignment = Alignment.CenterEnd
-                            ) {
-                                Icon(Icons.Default.Delete, contentDescription = "Eliminar", tint = Color.White)
-                            }
-                        }
-                    ) {
-                        Card(
-                            onClick = { onDetalleClick(registro) },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = Color.White),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(text = "Fecha: ${registro.fecha}", fontSize = 12.sp, color = Color.Gray)
-                                    Text(text = "Ver Detalle", fontSize = 12.sp, color = Color(0xFF1976D2), fontWeight = FontWeight.Bold)
+                    items(registrosDelMes, key = { it.id }) { registro ->
+                        val dismissState = rememberSwipeToDismissBoxState(
+                            confirmValueChange = { value ->
+                                if (value == SwipeToDismissBoxValue.EndToStart || value == SwipeToDismissBoxValue.StartToEnd) {
+                                    onEliminarClick(registro.id)
+                                    true
+                                } else {
+                                    false
                                 }
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
+                            }
+                        )
+
+                        SwipeToDismissBox(
+                            state = dismissState,
+                            backgroundContent = {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(Color(0xFFD32F2F), RoundedCornerShape(12.dp))
+                                        .padding(horizontal = 20.dp),
+                                    contentAlignment = Alignment.CenterEnd
                                 ) {
-                                    Text("Presión: ${registro.presion}", fontWeight = FontWeight.Bold)
-                                    Text("Oxígeno: ${registro.oxigeno}%", fontWeight = FontWeight.Bold)
-                                    Text("Azúcar: ${registro.azucar}", fontWeight = FontWeight.Bold)
+                                    Icon(Icons.Default.Delete, contentDescription = "Eliminar", tint = Color.White)
+                                }
+                            }
+                        ) {
+                            Card(
+                                onClick = { onDetalleClick(registro) },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor = Color.White),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Column(modifier = Modifier.padding(16.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(text = "Fecha: ${registro.fecha}", fontSize = 12.sp, color = Color.Gray)
+                                        Text(text = "Ver Detalle", fontSize = 12.sp, color = Color(0xFF1976D2), fontWeight = FontWeight.Bold)
+                                    }
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text("Presión: ${registro.presion}", fontWeight = FontWeight.Bold)
+                                        Text("Oxígeno: ${registro.oxigeno}%", fontWeight = FontWeight.Bold)
+                                        Text("Azúcar: ${registro.azucar}", fontWeight = FontWeight.Bold)
+                                    }
                                 }
                             }
                         }
@@ -522,6 +549,66 @@ fun DetalleScreen(
 
     if (verTablasDialog) {
         TablasReferenciaDialog(onDismiss = { verTablasDialog = false })
+    }
+}
+
+// SELECTOR DE FECHA CON CALENDARIO Y HORA AUTOMÁTICA
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DateSelector(
+    fechaActual: String,
+    onFechaSeleccionada: (String) -> Unit
+) {
+    var mostrarPicker by remember { mutableStateOf(false) }
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = System.currentTimeMillis()
+    )
+
+    Card(
+        onClick = { mostrarPicker = true },
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFF5F5F5)),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text("FECHA Y HORA (TOCA PARA CAMBIAR FECHA)", fontSize = 11.sp, color = Color.Gray, fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(fechaActual, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0D47A1))
+            }
+            Icon(Icons.Default.DateRange, contentDescription = "Seleccionar fecha", tint = Color(0xFF1976D2))
+        }
+    }
+
+    if (mostrarPicker) {
+        DatePickerDialog(
+            onDismissRequest = { mostrarPicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    mostrarPicker = false
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        val dateStr = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(millis))
+                        val timeStr = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+                        onFechaSeleccionada("$dateStr $timeStr")
+                    }
+                }) {
+                    Text("OK", fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { mostrarPicker = false }) {
+                    Text("Cancelar")
+                }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
     }
 }
 
@@ -633,11 +720,9 @@ fun AgregarScreen(
                 }
             }
 
-            OutlinedTextField(
-                value = fechaInput,
-                onValueChange = { fechaInput = it },
-                label = { Text("FECHA Y HORA") },
-                modifier = Modifier.fillMaxWidth()
+            DateSelector(
+                fechaActual = fechaInput,
+                onFechaSeleccionada = { fechaInput = it }
             )
 
             OutlinedButton(
@@ -777,11 +862,9 @@ fun EditarScreen(
                 }
             }
 
-            OutlinedTextField(
-                value = fechaInput,
-                onValueChange = { fechaInput = it },
-                label = { Text("FECHA Y HORA") },
-                modifier = Modifier.fillMaxWidth()
+            DateSelector(
+                fechaActual = fechaInput,
+                onFechaSeleccionada = { fechaInput = it }
             )
 
             OutlinedButton(
