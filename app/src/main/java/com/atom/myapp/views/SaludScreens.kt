@@ -255,34 +255,31 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             Text(
-                text = "DASHBOARD",
+                text = "Salud habitual",
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF0D47A1)
+                color = Color(0xFF004D40)
             )
 
             DashboardCard(
                 titulo = "Promedio Azúcar",
                 valor = "%.1f mg/dL".format(promAzucar),
                 colorFondo = Color(0xFFE3F2FD),
-                colorTexto = Color(0xFF0D47A1),
-                icono = Icons.Default.FavoriteBorder
+                colorTexto = Color(0xFF0D47A1)
             )
 
             DashboardCard(
                 titulo = "Promedio de Presión",
                 valor = "%.1f mmHg".format(promPresion),
                 colorFondo = Color(0xFFE8F5E9),
-                colorTexto = Color(0xFF1B5E20),
-                icono = Icons.Default.Favorite
+                colorTexto = Color(0xFF1B5E20)
             )
 
             DashboardCard(
                 titulo = "Oxígeno en Sangre (%)",
                 valor = "%.1f %%".format(promOxigeno),
                 colorFondo = Color(0xFFFFF3E0),
-                colorTexto = Color(0xFFE65100),
-                icono = Icons.Default.Refresh
+                colorTexto = Color(0xFFE65100)
             )
         }
     }

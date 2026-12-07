@@ -19,35 +19,25 @@ fun DashboardCard(
     titulo: String,
     valor: String,
     colorFondo: Color,
-    colorTexto: Color,
-    icono: ImageVector
+    colorTexto: Color
 ) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(110.dp),
+            .height(100.dp),
         colors = CardDefaults.cardColors(containerColor = colorFondo),
         shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            verticalArrangement = Arrangement.Center
         ) {
-            Column {
-                Text(text = titulo, fontSize = 16.sp, color = Color.Gray, fontWeight = FontWeight.Medium)
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(text = valor, fontSize = 26.sp, color = colorTexto, fontWeight = FontWeight.Bold)
-            }
-            Icon(
-                imageVector = icono,
-                contentDescription = null,
-                tint = colorTexto,
-                modifier = Modifier.size(36.dp)
-            )
+            Text(text = titulo, fontSize = 16.sp, color = Color.Gray, fontWeight = FontWeight.Medium)
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(text = valor, fontSize = 26.sp, color = colorTexto, fontWeight = FontWeight.Bold)
         }
     }
 }
